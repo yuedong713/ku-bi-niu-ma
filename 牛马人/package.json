@@ -1,0 +1,12 @@
+{
+  "name": "ku-bi-niu-ma-multiplayer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "苦逼牛马多人模式 WebSocket 服务端",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

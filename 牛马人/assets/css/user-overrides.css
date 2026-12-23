@@ -1,0 +1,210 @@
+/* =====================================================================
+   《苦逼牛马》统一日漫 UI / 用户自定义入口
+   ---------------------------------------------------------------------
+   [UI-EDIT-01] 下面这些变量控制全游戏配色、描边、圆角和阴影。
+   [UI-EDIT-02] 可直接修改 --anime-* 变量，不需要改动游戏逻辑。
+   [IMG-EDIT-01] 页面背景图片路径集中在本文件的“背景图片替换区”。
+   [IMG-EDIT-02] 角色与食物插画请替换 assets/images 下同名 SVG 文件。
+   ===================================================================== */
+
+:root {
+  --anime-ink: #43364f;
+  --anime-muted: #8c7b91;
+  --anime-pink: #f2a9bd;
+  --anime-peach: #ffc4b6;
+  --anime-yellow: #ffe09a;
+  --anime-lavender: #cfc9ef;
+  --anime-blue: #c8e0f5;
+  --anime-mint: #c8e8d6;
+  --anime-paper: rgba(255, 252, 247, .94);
+  --anime-outline: rgba(255, 255, 255, .96);
+  --anime-line: rgba(105, 79, 119, .17);
+  --anime-radius: 20px;
+  --anime-shadow: 0 8px 0 rgba(110, 80, 119, .07), 0 14px 28px rgba(77, 56, 92, .10);
+}
+
+/* [IMG-EDIT-01] 背景替换区：换成自己的图片时请保持文件名，或同步修改 url。 */
+#homeScreen.anime-bg {
+  background-image: radial-gradient(circle at 50% 5%, rgba(255,255,255,.28), transparent 45%),
+    url('../images/backgrounds/home-bg.svg');
+  background-size: cover;
+  background-position: center;
+}
+#desktopScreen {
+  background-image: linear-gradient(180deg, rgba(226,235,249,.78), rgba(250,228,227,.72) 56%, rgba(235,205,182,.72)),
+    url('../images/backgrounds/office-bg.svg');
+  background-size: cover;
+  background-position: center;
+}
+#foodScreen, #upgradeScreen, #botScreen, #chatScreen, #multiSelectScreen, #multiRoomScreen {
+  background-image: linear-gradient(135deg, rgba(255,245,235,.72), rgba(239,230,250,.76)),
+    url('../images/backgrounds/page-bg.svg');
+  background-size: cover;
+  background-position: center;
+}
+#taskScreen {
+  background-image: linear-gradient(135deg, rgba(250,237,237,.65), rgba(235,239,251,.70)),
+    url('../images/backgrounds/task-bg.svg');
+  background-size: cover;
+  background-position: center;
+}
+
+/* 日漫游戏的统一线条、圆角、色彩和“漫画卡片”层次。 */
+#gameWrap {
+  border: 1px solid rgba(255,255,255,.55);
+  background-color: #f7e9e1;
+}
+.screen.active { animation: animeScreenEnter .22s ease-out both; }
+@keyframes animeScreenEnter {
+  from { opacity: .72; transform: translateY(4px) scale(.997); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.home-card, .simple-head, .food-top, .food-card, .shop-hero, .shop-action,
+.achievement-ribbon, .chat-layout, .stage-card, .room-tool, .task-top,
+.task-body, .modal-card, .active-task-banner {
+  border-color: var(--anime-outline);
+  border-radius: var(--anime-radius);
+  box-shadow: var(--anime-shadow);
+}
+.home-card, .simple-head, .food-top, .food-card, .shop-action, .chat-layout,
+.stage-card, .room-tool, .task-top, .task-body, .modal-card {
+  position: relative;
+}
+.home-card:after, .simple-head:after, .food-top:after, .shop-hero:after,
+.task-top:after {
+  content: "✦";
+  position: absolute;
+  right: 15px;
+  top: 10px;
+  color: rgba(226, 157, 180, .5);
+  font-size: 17px;
+  pointer-events: none;
+}
+.home-title { letter-spacing: .09em; }
+.home-tag, .pill, .day-chip, .room-code { letter-spacing: .04em; }
+
+/* 按钮统一成日漫掌机风格：高亮渐变、粗圆角、按下反馈。 */
+button {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .14s ease, filter .14s ease, box-shadow .14s ease;
+}
+button:hover:not(:disabled) { filter: brightness(1.035) saturate(1.04); }
+button:active:not(:disabled) { transform: translateY(2px) scale(.985); }
+button:disabled { filter: grayscale(.2); }
+.primary-btn, .food-order button, .shop-action button, .chat-compose button {
+  background-image: linear-gradient(110deg, var(--anime-yellow), var(--anime-peach));
+  border: 1px solid rgba(255,255,255,.9);
+  color: #63444f;
+  box-shadow: 0 4px 0 #d99ca5, 0 8px 15px rgba(191,125,146,.13);
+}
+.soft-btn, .back-desktop {
+  border: 1px solid rgba(255,255,255,.95);
+  background: linear-gradient(145deg, #fffefa, #f6eff8);
+  color: var(--anime-ink);
+  box-shadow: 0 4px 0 rgba(111,91,128,.10);
+}
+.mode-btn, .action-btn, .avatar-card, .match-card {
+  border-width: 2px;
+  border-color: rgba(255,255,255,.96);
+}
+.action-btn { box-shadow: 0 5px 0 rgba(116,86,112,.09), 0 11px 20px rgba(86,63,88,.07); }
+.action-btn.primary-action { border-color: #fff; }
+
+/* 图片替换位：主角、头像、食物插画。替换图片时建议保持透明背景和宽高比例。 */
+.home-mascot {
+  display: block;
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  margin: 14px auto 2px;
+  font-size: 0;
+  filter: drop-shadow(0 9px 6px rgba(120,85,72,.16));
+}
+.worker {
+  width: 145px;
+  height: 205px;
+  object-fit: contain;
+  font-size: 0;
+  transform: none;
+  filter: drop-shadow(0 8px 5px rgba(81,49,70,.19));
+}
+.food-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 3px;
+  filter: drop-shadow(0 4px 3px rgba(86,63,88,.12));
+}
+.avatar-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 1px;
+}
+.chosen-avatar-art {
+  display: block;
+  width: 126px;
+  height: 140px;
+  object-fit: contain;
+  margin: 0 auto;
+  filter: drop-shadow(0 8px 6px rgba(80,56,75,.14));
+}
+.room-face-art {
+  display: block;
+  width: 58px;
+  height: 63px;
+  margin: 0 auto 5px;
+  object-fit: contain;
+}
+.avatar-card { overflow: hidden; }
+.avatar-card.selected { box-shadow: 0 0 0 3px rgba(228,154,169,.18), 0 7px 16px rgba(150,100,130,.12); }
+
+/* [音频控制位 AUDIO-04] 常驻右上角；可按需求修改位置、配色和尺寸。 */
+.audio-dock {
+  position: absolute;
+  z-index: 60;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 5px;
+  border: 1px solid rgba(255,255,255,.85);
+  border-radius: 999px;
+  background: rgba(255,252,248,.84);
+  box-shadow: 0 5px 18px rgba(70,52,83,.13);
+  backdrop-filter: blur(8px);
+}
+.audio-dock button {
+  border: 1px solid rgba(255,255,255,.95);
+  border-radius: 999px;
+  padding: 7px 10px;
+  background: linear-gradient(110deg, #fff1cf, #f9dce8);
+  color: #6d536b;
+  font-size: 10px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.audio-dock button.audio-off {
+  background: #e9e5ed;
+  color: #918696;
+  box-shadow: none;
+}
+
+/* 手机屏幕适配：缩小固定音频按钮，防止挡住标题。 */
+@media (max-width: 600px) {
+  .audio-dock { top: 7px; right: 7px; gap: 3px; padding: 3px; }
+  .audio-dock button { padding: 6px 8px; font-size: 9px; }
+  .home-mascot { width: 90px; height: 90px; }
+  .worker { width: 112px; height: 170px; }
+  .room-face-art { width: 46px; height: 50px; }
+}
+@media (max-height: 690px) {
+  .audio-dock { top: 5px; right: 5px; }
+  .home-mascot { width: 76px; height: 76px; margin-top: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
