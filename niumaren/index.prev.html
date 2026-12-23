@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#211c32" />
+<title>苦逼牛马 · 15天职场生存记</title>
+<style>
+  :root{
+    --ink:#30263d;--muted:#85768c;--cream:#fff8ed;--paper:#fffdf8;--pink:#f3a9bd;
+    --pink2:#ffd5df;--yellow:#ffd98b;--orange:#f4a76c;--purple:#9182bd;--blue:#9cc9e8;
+    --green:#a8d6bd;--line:rgba(91,66,103,.15);--shadow:0 18px 55px rgba(54,37,67,.16);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;min-height:100%;background:#211c32;color:var(--ink);font-family:"Trebuchet MS","PingFang SC","Microsoft YaHei",sans-serif}
+  body{display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:manipulation}
+  button{font:inherit;cursor:pointer}
+  button:focus-visible{outline:3px solid #7a9ed8;outline-offset:3px}
+  #gameWrap{position:relative;width:min(1180px,100vw);height:min(920px,100dvh);min-height:620px;overflow:hidden;background:#f7e9e1;box-shadow:0 28px 90px rgba(0,0,0,.32)}
+  .screen{position:absolute;inset:0;display:none;overflow:auto}
+  .screen.active{display:block}
+  .hidden{display:none!important}
+  .anime-bg{background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.9) 0 2px,transparent 3px),radial-gradient(circle at 80% 14%,rgba(255,255,255,.75) 0 3px,transparent 4px),linear-gradient(135deg,#f9e5e6,#e6e8fa 54%,#f9e9ce)}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid var(--line);font-size:11px;font-weight:800;color:#6e5d77}
+  .soft-btn{border:1px solid var(--line);background:#fffdf9;color:var(--ink);border-radius:13px;padding:10px 14px;font-weight:800;box-shadow:0 3px 0 rgba(83,59,95,.07);transition:.15s}
+  .soft-btn:active,.action-btn:active,.primary-btn:active{transform:translateY(2px) scale(.99)}
+  .primary-btn{border:0;border-radius:14px;padding:13px 18px;font-weight:1000;color:#47303d;background:linear-gradient(100deg,#ffe09a,#ffb9b9);box-shadow:0 6px 0 #d9959f,0 11px 22px rgba(220,137,155,.24);transition:.15s}
+  .primary-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .small{font-size:11px;color:var(--muted);line-height:1.65}
+
+  /* HOME */
+  #homeScreen{display:none;align-items:center;justify-content:center;padding:24px}
+  #homeScreen.active{display:flex}
+  .home-card{width:min(440px,100%);padding:32px 30px 25px;position:relative;text-align:center;overflow:hidden;border:2px solid rgba(255,255,255,.9);border-radius:34px;background:rgba(255,251,246,.88);box-shadow:0 25px 80px rgba(96,64,95,.2);backdrop-filter:blur(12px)}
+  .home-card:before{content:"";position:absolute;inset:10px;border:1px dashed rgba(180,126,149,.34);border-radius:26px;pointer-events:none}
+  .home-tag{position:relative;display:inline-block;padding:7px 14px;border-radius:99px;background:#f8dce3;color:#a65d77;font-size:10px;font-weight:1000;letter-spacing:2px}
+  .home-mascot{font-size:70px;margin:15px 0 0;filter:drop-shadow(0 8px 5px rgba(120,85,72,.16));animation:bob 2.8s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+  .home-title{position:relative;margin:1px 0 5px;font-size:clamp(42px,10vw,59px);font-weight:1000;letter-spacing:4px;color:#49354e;text-shadow:0 3px 0 #f2c6cc,0 7px 18px rgba(152,103,127,.16)}
+  .home-title span{color:#e58b78}
+  .home-copy{position:relative;margin:8px auto 20px;max-width:290px;color:#897889;font-size:12px;line-height:1.9}
+  .home-tags{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-bottom:19px}
+  .home-tags span{background:#fff0d9;border:1px solid #f4dfc0;color:#94704e;border-radius:8px;padding:5px 9px;font-size:10px;font-weight:800}
+  .mode-btn{position:relative;width:100%;display:flex;align-items:center;gap:13px;text-align:left;padding:12px 15px;margin-top:12px;border-radius:17px;border:1px solid rgba(255,255,255,.9);font-weight:900;transition:.15s}
+  .mode-btn:active{transform:scale(.98)}
+  .mode-btn.single{background:linear-gradient(100deg,#ffe3a4,#ffbfb9);color:#513641;box-shadow:0 6px 0 #d99b9b}
+  .mode-btn.multi{background:linear-gradient(100deg,#d9d5f2,#c5dcf1);color:#4d4767;box-shadow:0 6px 0 #a8afd0}
+  .mode-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.55);font-size:23px}
+  .mode-text{display:flex;flex:1;flex-direction:column;gap:3px}.mode-text strong{font-size:16px}.mode-text small{font-size:10px;opacity:.73;font-weight:600}.mode-arrow{font-size:24px;opacity:.55}
+  .home-foot{margin-top:21px;font-size:10px;color:#aa95a4;letter-spacing:2px}
+
+  /* MULTI / MODAL */
+  .modal-scrim{position:absolute;inset:0;z-index:20;background:rgba(42,31,56,.48);display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(5px)}
+  .modal-card{width:min(420px,100%);padding:25px;border:2px solid white;border-radius:25px;background:#fffaf3;text-align:center;box-shadow:var(--shadow)}
+  .modal-card h2{margin:8px 0;font-size:26px;color:#4c3b58}.modal-card p{color:#88768d;font-size:13px;line-height:1.8}
+
+  /* DESKTOP */
+  #desktopScreen{background:linear-gradient(180deg,#d9e5f4 0%,#f4dfe0 56%,#e7c9ad 56%,#e7c9ad 100%);padding:0 0 18px}
+  .desk-topbar{height:64px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:rgba(255,252,248,.88);border-bottom:1px solid rgba(107,78,104,.12);box-shadow:0 4px 15px rgba(74,52,70,.07);position:sticky;top:0;z-index:5}
+  .brand-mini{display:flex;align-items:center;gap:9px;font-weight:1000;color:#59435e;white-space:nowrap}.brand-mini .cow{font-size:26px}.day-chip{padding:7px 12px;background:#f8e2c4;color:#8d6445;border-radius:999px;font-weight:900;font-size:12px;white-space:nowrap}
+  .resources{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.resource{padding:7px 10px;border-radius:11px;background:#fff;border:1px solid var(--line);font-size:11px;font-weight:900;white-space:nowrap}.resource.money{color:#ad7b32}.resource.stress{color:#bf6f83}
+  .desk-content{max-width:1080px;margin:0 auto;padding:17px 18px 0}
+  .desktop-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:1px 0 13px}.desktop-heading h2{margin:0;color:#57455f;font-size:22px}.desktop-heading p{margin:3px 0 0;color:#927b8c;font-size:11px}
+  .desk-status{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.8);font-size:11px;color:#876d7e;font-weight:800}
+  .office-scene{position:relative;min-height:320px;border-radius:25px;overflow:hidden;border:2px solid rgba(255,255,255,.85);background:linear-gradient(180deg,#c3def1 0 67%,#e7c6a9 67% 100%);box-shadow:0 12px 35px rgba(80,56,75,.13)}
+  .window{position:absolute;left:4%;top:8%;width:28%;height:47%;border:9px solid #fff7ed;border-radius:11px;background:linear-gradient(180deg,#a6d6ee,#e1eefa);box-shadow:0 5px 15px rgba(68,89,125,.12)}
+  .window:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:6px;background:#fff7ed;transform:translateX(-50%)}.window:after{content:"";position:absolute;left:0;right:0;top:50%;height:6px;background:#fff7ed}
+  .cloud{position:absolute;color:rgba(255,255,255,.88);font-size:26px}.cloud.c1{top:17%;left:8%}.cloud.c2{top:33%;left:20%;font-size:20px}
+  .sun{position:absolute;right:9%;top:8%;width:66px;height:66px;border-radius:50%;background:#ffe5a4;box-shadow:0 0 0 12px rgba(255,230,164,.19),0 0 35px rgba(255,230,164,.4)}
+  .shelf{position:absolute;right:5%;top:10%;width:23%;height:35%;border-bottom:9px solid #b17f70;border-top:7px solid #b17f70;display:flex;align-items:flex-end;justify-content:space-around;padding:0 5px}.book{width:17px;height:55%;border-radius:3px 3px 0 0;background:#e9a4a9;box-shadow:inset -4px 0 rgba(0,0,0,.07)}.book:nth-child(2){height:70%;background:#9ab6df}.book:nth-child(3){height:63%;background:#f4d17c}.book:nth-child(4){height:47%;background:#a9cdb8}
+  .desk-table{position:absolute;bottom:0;left:0;right:0;height:27%;background:linear-gradient(180deg,#c38d70,#a86e5e);border-top:9px solid #e9bda0;box-shadow:0 -7px 17px rgba(86,52,49,.08)}
+  .monitor{position:absolute;z-index:2;left:34%;bottom:23%;width:39%;height:55%;border:11px solid #71657c;border-bottom-width:15px;border-radius:14px 14px 10px 10px;background:#fdf7ee;box-shadow:0 13px 22px rgba(52,39,67,.24)}
+  .monitor:before{content:"";position:absolute;bottom:-35px;left:45%;width:10%;height:25px;background:#71657c}.monitor:after{content:"";position:absolute;bottom:-43px;left:33%;width:35%;height:9px;border-radius:9px;background:#71657c}
+  .monitor-screen{height:100%;padding:10px;background:linear-gradient(135deg,#fff8ee,#e9eefb);overflow:hidden}.monitor-head{height:13px;border-radius:9px;background:#f0cbd1;margin-bottom:8px}.monitor-body{display:grid;grid-template-columns:1fr 1fr;gap:6px}.monitor-tile{height:32px;border-radius:6px;background:#f6dfba}.monitor-tile:nth-child(2){background:#d8e8f5}.monitor-tile:nth-child(3){background:#e5dff4}.monitor-tile:nth-child(4){background:#d8eddf}.monitor-line{height:5px;width:70%;background:#d3c4d5;border-radius:9px;margin-top:8px}
+  .keyboard{position:absolute;z-index:3;left:39%;bottom:12%;width:31%;height:9%;background:linear-gradient(#fff8e9,#d4c4c1);border-radius:5px 5px 14px 14px;transform:perspective(90px) rotateX(9deg);box-shadow:0 6px 12px rgba(65,46,55,.15)}.keyboard:after{content:"";position:absolute;inset:5px 8px;background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(112,96,112,.18) 9px 11px),repeating-linear-gradient(0deg,transparent 0 9px,rgba(112,96,112,.16) 9px 11px)}
+  .mug{position:absolute;z-index:3;right:14%;bottom:24%;font-size:42px;filter:drop-shadow(0 5px 3px rgba(0,0,0,.14))}.plant{position:absolute;z-index:2;left:7%;bottom:24%;font-size:45px}
+  .worker{position:absolute;z-index:4;right:3%;bottom:19%;font-size:83px;filter:drop-shadow(0 8px 5px rgba(81,49,70,.19));transform:scaleX(-1)}
+  .speech{position:absolute;z-index:5;right:2%;top:11%;max-width:180px;padding:9px 12px;background:#fffdf8;border:2px solid #eab8c4;border-radius:16px 16px 16px 4px;color:#7c596b;font-size:11px;font-weight:900;box-shadow:0 6px 12px rgba(90,64,87,.09)}
+  .desktop-actions{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:15px}
+  .action-btn{min-height:99px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(255,255,255,.95);border-radius:17px;background:rgba(255,253,248,.9);color:#56445c;box-shadow:0 5px 0 rgba(116,86,112,.08),0 8px 20px rgba(86,63,88,.07);transition:.15s;padding:10px 6px}
+  .action-btn:hover{transform:translateY(-2px)}.action-btn:disabled{opacity:.48;cursor:not-allowed;transform:none;filter:grayscale(.25)}.action-btn.primary-action{background:linear-gradient(140deg,#ffe5af,#ffc6c8);border-color:white;color:#674252;box-shadow:0 5px 0 #d89da7,0 10px 21px rgba(206,134,151,.15)}
+  .action-emoji{font-size:27px;line-height:1}.action-btn strong{font-size:12px}.action-btn small{font-size:9px;color:#a08e9a}
+  .desk-bottom{margin-top:12px;display:flex;justify-content:space-between;gap:10px;align-items:center;color:#937d8b;font-size:10px}
+  .active-task-banner{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:12px;padding:10px 13px;background:#fff8e9;border:1px solid #f1d8a9;border-radius:13px;color:#8d6b43;font-size:11px;font-weight:900}
+
+  /* FOOD / TAKEOUT */
+  #foodScreen{background:linear-gradient(145deg,#f9e8dc,#f4dce8 52%,#e6e9f7);padding:18px}
+  .food-shell{width:min(100%,920px);margin:0 auto;display:flex;flex-direction:column;gap:14px;min-height:100%}
+  .food-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;background:rgba(255,253,248,.88);border:1px solid white;border-radius:17px;box-shadow:0 7px 20px rgba(80,56,75,.08)}
+  .food-top h2{margin:0;color:#57445f;font-size:20px}.food-top p{margin:4px 0 0;color:#99869a;font-size:11px}
+  .food-meter{display:flex;gap:8px;flex-wrap:wrap}.food-meter span{padding:7px 10px;border-radius:10px;background:#fff;font-size:11px;font-weight:900;color:#806a84;border:1px solid var(--line);white-space:nowrap}
+  .food-note{padding:12px 15px;border-radius:14px;background:rgba(255,255,255,.64);color:#826e83;font-size:12px;line-height:1.7;border:1px dashed rgba(146,112,145,.25)}
+  .food-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+  .food-card{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid rgba(255,255,255,.95);border-radius:19px;background:rgba(255,253,248,.94);box-shadow:0 7px 0 rgba(116,86,112,.07),0 11px 24px rgba(86,63,88,.06);min-width:0}
+  .food-art{width:68px;height:68px;flex:0 0 68px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe8c5,#f8c8c9);font-size:38px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+  .food-card:nth-child(2) .food-art{background:linear-gradient(145deg,#e7e1f8,#cfe7f0)}.food-card:nth-child(3) .food-art{background:linear-gradient(145deg,#f7dfb8,#efb99d)}.food-card:nth-child(4) .food-art{background:linear-gradient(145deg,#e7e5f8,#c9dcf4)}
+  .food-info{flex:1;min-width:0}.food-info h3{margin:0 0 5px;color:#59465f;font-size:14px}.food-info p{margin:0;color:#9a879a;font-size:10px;line-height:1.55}
+  .food-order{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}.food-price{font-weight:1000;color:#b77b43;font-size:16px;white-space:nowrap}.food-order button{border:0;border-radius:10px;padding:8px 11px;background:linear-gradient(100deg,#ffe09a,#ffb9b9);color:#68434d;font-size:11px;font-weight:1000;box-shadow:0 3px 0 #d99b9b;white-space:nowrap}
+  .food-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:4px}
+  @media(max-width:600px){#foodScreen{padding:10px}.food-top{align-items:flex-start;flex-direction:column}.food-grid{grid-template-columns:1fr;gap:9px}.food-card{padding:11px}.food-art{width:58px;height:58px;flex-basis:58px;font-size:32px}.food-info h3{font-size:13px}.food-bottom{font-size:10px;flex-wrap:wrap}}
+
+  /* TASK */
+  #taskScreen{background:linear-gradient(135deg,#f8e9e8,#e9eafa);padding:15px;}
+  .task-shell{width:min(100%,1000px);min-height:100%;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  .task-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 15px;background:rgba(255,253,249,.9);border:1px solid white;border-radius:17px;box-shadow:0 5px 18px rgba(72,54,82,.08)}
+  .task-title-group{display:flex;align-items:center;gap:10px}.task-type-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#f8dfcb;font-size:22px}.task-title-group h2{margin:0;font-size:17px;color:#57445f}.task-title-group p{margin:2px 0 0;font-size:10px;color:#99869a}
+  .task-stats{display:flex;align-items:center;gap:8px}.task-stat{padding:7px 10px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:11px;font-weight:900;color:#746177;white-space:nowrap}.task-stat.clock{color:#b45a70;background:#fff0f1}.task-body{flex:1;min-height:0;padding:16px;background:rgba(255,253,249,.92);border:1px solid white;border-radius:20px;box-shadow:0 12px 30px rgba(70,52,83,.09);display:flex;flex-direction:column;align-items:center}
+  .task-instruction{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;color:#88768d;font-size:11px;margin-bottom:10px}.task-instruction strong{color:#5b4861;font-size:13px}
+  .maze-grid{width:min(100%,520px);aspect-ratio:1/1;display:grid;gap:2px;padding:7px;border:5px solid #8b7b9d;border-radius:13px;background:#766983;box-shadow:inset 0 0 0 3px rgba(255,255,255,.24)}
+  .maze-cell{display:grid;place-items:center;border-radius:2px;font-size:clamp(9px,2.4vw,20px);user-select:none}.maze-cell.wall{background:linear-gradient(145deg,#514c67,#6a607a)}.maze-cell.path{background:#fff4df}.maze-cell.exit{background:#c5e7d0}.maze-cell.player{background:#ffd6a5;filter:drop-shadow(0 0 4px #fff)}
+  .maze-controls{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px}.direction-pad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,37px);gap:4px}.direction-pad button{border:1px solid #d8c9dd;border-radius:9px;background:#eee8f5;color:#6a5b79;font-size:16px;font-weight:1000}.direction-pad button:nth-child(1){grid-column:2}.direction-pad button:nth-child(2){grid-column:1;grid-row:2}.direction-pad button:nth-child(3){grid-column:2;grid-row:2}.direction-pad button:nth-child(4){grid-column:3;grid-row:2}
+  .maze-side-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;margin-left:8px}.spray-btn{border:0;border-radius:12px;background:linear-gradient(100deg,#ffb9a8,#f28a99);color:#622e42;padding:12px 16px;font-size:13px;font-weight:1000;box-shadow:0 4px 0 #cf7e8b}
+  .maze-foot{margin-top:9px;text-align:center;color:#a18fa0;font-size:10px;line-height:1.6}
+  .match-board{width:min(100%,660px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px auto 0}
+  .match-card{position:relative;min-height:102px;border:2px solid #fff;border-radius:15px;background:linear-gradient(145deg,#e6e2f5,#d5e6f2);box-shadow:0 5px 0 rgba(117,102,147,.17);color:#554967;padding:10px 7px;font-size:clamp(11px,2.2vw,14px);font-weight:1000;line-height:1.45;transition:.15s;overflow:hidden}
+  .match-card:before{content:"✦";position:absolute;right:7px;top:4px;opacity:.18;font-size:17px}.match-card.revealed{background:linear-gradient(145deg,#fff0d3,#ffd9c9);border-color:#f5bd9b}.match-card.matched{opacity:0;transform:scale(.75);pointer-events:none}.match-card.sprayed{background:linear-gradient(145deg,#ffb9b2,#f18caa);color:#762f49;border-color:#f7a4b5}.match-card .card-mark{display:block;font-size:20px;margin-bottom:4px}
+  .match-footer{margin-top:12px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;color:#8b7b91;font-size:10px}
+  .task-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.back-desktop{border:1px solid rgba(119,98,136,.2);background:rgba(255,255,255,.75);color:#74617e;border-radius:12px;padding:10px 13px;font-size:11px;font-weight:900}.hint-chip{padding:8px 11px;border-radius:10px;background:rgba(255,255,255,.55);font-size:10px;color:#98869e}
+
+  /* SUMMARY & RESULT */
+  .summary-icon{font-size:46px}.summary-breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:17px 0}.summary-box{padding:12px 7px;border-radius:13px;background:#f7ecf1;color:#816d83}.summary-box strong{display:block;font-size:19px;color:#57445f}.summary-box small{font-size:9px}
+  #toast{position:absolute;z-index:50;left:50%;bottom:25px;transform:translateX(-50%) translateY(12px);opacity:0;pointer-events:none;padding:11px 16px;border-radius:999px;background:rgba(54,42,65,.92);color:white;font-size:12px;font-weight:900;white-space:nowrap;transition:.22s;box-shadow:0 8px 22px rgba(0,0,0,.2)}#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .progress-wrap{height:7px;background:#eee4ed;border-radius:99px;overflow:hidden;width:100%}.progress-bar{height:100%;background:linear-gradient(90deg,#f2b3bd,#f0c77f);border-radius:99px;transition:width .3s}
+  @media(max-width:760px){
+    #gameWrap{height:100dvh;min-height:580px}.desk-topbar{height:auto;min-height:60px;padding:8px 10px;flex-wrap:wrap}.brand-mini .cow{font-size:21px}.resources{gap:5px}.resource{font-size:10px;padding:6px 7px}.desk-content{padding:13px 11px}.desktop-heading{align-items:flex-start;flex-direction:column}.office-scene{min-height:270px}.monitor{left:26%;width:47%;height:51%}.worker{font-size:65px;right:0}.speech{right:1%;top:5%;max-width:135px;font-size:10px}.window{width:27%;height:42%}.shelf{right:2%;width:20%}.desktop-actions{grid-template-columns:repeat(3,1fr);gap:8px}.action-btn{min-height:84px}.action-btn strong{font-size:11px}.action-btn small{font-size:8px}.desk-bottom{font-size:9px}#taskScreen{padding:9px}.task-top{padding:9px 10px}.task-body{padding:10px}.task-stats{gap:5px}.task-stat{font-size:10px;padding:6px 8px}.match-board{gap:7px}.match-card{min-height:86px;padding:7px 4px;border-radius:11px}.task-instruction{font-size:10px}.task-instruction strong{font-size:12px}
+  }
+  @media(max-width:420px){.home-card{padding:25px 20px 19px}.home-mascot{font-size:58px}.home-title{font-size:43px}.office-scene{min-height:240px}.action-btn{min-height:76px}.action-emoji{font-size:23px}.match-card{min-height:78px;font-size:10px}.task-type-icon{width:34px;height:34px}.task-title-group h2{font-size:14px}}
+  @media(max-height:690px){#homeScreen{padding:12px}.home-card{padding-top:17px;padding-bottom:15px}.home-mascot{font-size:48px;margin-top:5px}.home-copy{margin-bottom:10px}.home-tags{margin-bottom:10px}.mode-btn{min-height:55px;padding:8px 12px;margin-top:8px}.home-foot{margin-top:11px}.office-scene{min-height:235px}.desk-content{padding-top:9px}.task-shell{gap:7px}.task-body{padding:9px}.maze-grid{width:min(100%,400px)}.match-card{min-height:70px}}
+</style>
+</head>
+<body>
+<main id="gameWrap">
+  <section id="homeScreen" class="screen anime-bg active">
+    <div class="home-card">
+      <div class="home-tag">✦ 打工人自救行动 · 第 001 号</div>
+      <div class="home-mascot">🐂</div>
+      <h1 class="home-title">苦逼<span>牛马</span></h1>
+      <p class="home-copy">生活不易，牛马叹气。<br>连续工作 15 天，努力赚窝囊费，活着走出职场！</p>
+      <div class="home-tags"><span>⚠ 临时需求</span><span>⏰ 截止日期</span><span>☕ 加班警告</span></div>
+      <button class="mode-btn single" id="singlePlayerBtn"><span class="mode-icon">🎮</span><span class="mode-text"><strong>单人游戏</strong><small>一个人也要努力生存 · 15 天挑战</small></span><span class="mode-arrow">›</span></button>
+      <button class="mode-btn multi" id="multiPlayerBtn"><span class="mode-icon">👥</span><span class="mode-text"><strong>多人游戏</strong><small>呼叫同事，一起摸鱼求生</small></span><span class="mode-arrow">›</span></button>
+      <div class="home-foot">今天也要平安下班 · GOOD LUCK, WORKER</div>
+    </div>
+  </section>
+
+  <section id="desktopScreen" class="screen">
+    <header class="desk-topbar">
+      <div class="brand-mini"><span class="cow">🐂</span><span>苦逼牛马 · 员工工作台</span></div>
+      <div class="day-chip" id="dayLabel">📅 第 1 / 15 天</div>
+      <div class="resources">
+        <div class="resource money">💴 窝囊费 <span id="moneyLabel">0</span> 元</div>
+        <div class="resource stress">💢 压力 <span id="stressLabel">50</span>/100</div>
+        <div class="resource">🖥️ 设备 Lv.<span id="deviceLabel">0</span></div>
+      </div>
+    </header>
+    <div class="desk-content">
+      <div class="desktop-heading">
+        <div><h2>早上好，打工人！</h2><p id="desktopSub">今天也要努力工作，争取准时下班。</p></div>
+        <div class="desk-status" id="dailyProgress">今日进度：0 / 10 单</div>
+      </div>
+      <div class="office-scene">
+        <div class="window"><span class="cloud c1">☁</span><span class="cloud c2">☁</span></div>
+        <div class="sun"></div>
+        <div class="shelf"><i class="book"></i><i class="book"></i><i class="book"></i><i class="book"></i></div>
+        <div class="plant">🪴</div>
+        <div class="monitor"><div class="monitor-screen"><div class="monitor-head"></div><div class="monitor-body"><div class="monitor-tile"></div><div class="monitor-tile"></div><div class="monitor-tile"></div><div class="monitor-tile"></div></div><div class="monitor-line"></div><div class="monitor-line" style="width:48%"></div><div class="monitor-line" style="width:60%"></div></div></div>
+        <div class="keyboard"></div>
+        <div class="mug">☕</div>
+        <div class="worker">👩🏻‍💻</div>
+        <div class="speech" id="workerSpeech">今天也要元气满满……才怪。</div>
+        <div class="desk-table"></div>
+      </div>
+      <div id="activeTaskBanner" class="active-task-banner hidden"><span id="activeTaskText">📨 有一位用户正在等待回复</span><button class="soft-btn" id="resumeTaskBtn">继续处理 ›</button></div>
+      <div class="desktop-actions">
+        <button class="action-btn primary-action" id="handleQuestionsBtn"><span class="action-emoji">📨</span><strong>处理用户问题</strong><small>今日 0 / 10 单 · 每耗时 30 秒压力 +1</small></button>
+        <button class="action-btn" id="foodBtn"><span class="action-emoji">🍱</span><strong>拼好饭</strong><small>点外卖 · 吃饭减压</small></button>
+        <button class="action-btn" id="upgradeBtn"><span class="action-emoji">🛒</span><strong>拼夕夕升级设备</strong><small>花 30 元 · 每级增加纠错卡</small></button>
+        <button class="action-btn" id="botBtn"><span class="action-emoji">📢</span><strong>购买水军喷甲方</strong><small>花 20 元 · 压力 -15</small></button>
+        <button class="action-btn" id="chatBtn"><span class="action-emoji">💬</span><strong>聊天拉呱</strong><small>免费摸鱼 · 压力 -6</small></button>
+      </div>
+      <div class="desk-bottom"><span>🧋 温馨提示：用户永远是对的（老板说的）</span><span>💢 处理问题每耗时 30 秒，压力 +1；满 100 将罢工 3 天</span></div>
+    </div>
+  </section>
+
+
+  <section id="foodScreen" class="screen">
+    <div class="food-shell">
+      <header class="food-top">
+        <div><h2>🍱 拼好饭 · 干饭人补给站</h2><p>人是铁，饭是钢。再苦也不能亏待自己的胃。</p></div>
+        <div class="food-meter"><span>💴 窝囊费：<b id="foodMoneyLabel">0</b> 元</span><span>💢 压力：<b id="foodStressLabel">50</b> / 100</span></div>
+      </header>
+      <div class="food-note">选择一份外卖并点击「点这份外卖」即可付款、恢复对应压力值。压力值降到 0 最舒服；若涨到 100，牛马将自动罢工 3 天。</div>
+      <div class="food-grid">
+        <article class="food-card"><div class="food-art">🍖</div><div class="food-info"><h3>西八猪手饭</h3><p>胶原蛋白补充，牛马续命套餐。<br>吃完压力值降低 12 点。</p><div class="food-order"><span class="food-price">¥12</span><button data-order-food="pig">点这份外卖</button></div></div></article>
+        <article class="food-card"><div class="food-art">🍱</div><div class="food-info"><h3>预制牛马套餐</h3><p>三分钟热好，五分钟吃完，主打一个效率。<br>吃完压力值降低 10 点。</p><div class="food-order"><span class="food-price">¥10</span><button data-order-food="meal">点这份外卖</button></div></div></article>
+        <article class="food-card"><div class="food-art">🥙</div><div class="food-info"><h3>蚌埠烧饼夹里脊</h3><p>碳水与肉的双重安慰，香迷糊了。<br>吃完压力值降低 15 点。</p><div class="food-order"><span class="food-price">¥15</span><button data-order-food="bing">点这份外卖</button></div></div></article>
+        <article class="food-card"><div class="food-art">☕</div><div class="food-info"><h3>苹果人咖啡</h3><p>昂贵的清醒，给疲惫的灵魂续一口。<br>喝完压力值降低 20 点。</p><div class="food-order"><span class="food-price">¥20</span><button data-order-food="coffee">点这份外卖</button></div></div></article>
+      </div>
+      <div class="food-bottom"><button class="soft-btn" id="foodBackBtn">← 返回电脑桌面</button><span class="small">正在处理的用户不会等你，倒计时仍会继续。</span></div>
+    </div>
+  </section>
+
+  <section id="taskScreen" class="screen">
+    <div class="task-shell">
+      <div class="task-top">
+        <div class="task-title-group"><div class="task-type-icon" id="taskIcon">🧩</div><div><h2 id="taskHeading">售前咨询 · 用户想买东西</h2><p id="taskSubheading">请在规定时间内完成用户问题</p></div></div>
+        <div class="task-stats"><div class="task-stat" id="taskNoLabel">今日第 1 / 10 单</div><div class="task-stat clock" id="timerLabel">⏱ 05:00</div><div class="task-stat">💴 +10 元</div></div>
+      </div>
+      <div class="task-body" id="taskContent"></div>
+      <div class="task-bottom"><button class="back-desktop" id="backDesktopBtn">← 返回电脑桌面（计时继续）</button><span class="hint-chip" id="taskHint">记住：倒计时不会因为摸鱼而暂停。</span></div>
+    </div>
+  </section>
+
+  <div id="modalLayer" class="modal-scrim hidden">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+  <div id="toast" role="status"></div>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const screens = ['homeScreen','desktopScreen','foodScreen','taskScreen'];
+  const state = {
+    day:1, done:0, money:0, stress:50, device:0, todayEarned:0, todaySpent:0,
+    todayQueue:[], currentTask:null, timer:null, toastTimer:null, chatReadyAt:0,
+    taskSerial:0, maze:null, player:{x:1,y:1}, mazeId:0, sprayPhase:0,
+    cards:[], flipped:[], matched:0, matchLock:false, shieldsLeft:0, matchId:0,
+    history:[], started:false, strikeDaysLeft:0, isStrikeDay:false
+  };
+  const pairs = [
+    ['毯子怎么不热','抖一抖毯子试试'],
+    ['机器太响了','晃一晃机器'],
+    ['质保怎么算','一年内免费换新'],
+    ['显示 E0','加点水试试'],
+    ['显示 E2','给您换新可以吗'],
+    ['显示 E3','降温使用']
+  ];
+
+  // Tiny synthesized SFX: no external audio file needed.
+  let audioCtx = null;
+  function sound(kind='click') {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = audioCtx || new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const notes = kind === 'success' ? [660,880,1100] : kind === 'error' ? [240,180] : kind === 'spray' ? [520,340,220] : kind === 'open' ? [440,660] : [560,720];
+      notes.forEach((hz,i)=>{
+        const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+        osc.type = kind === 'error' ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(hz, now+i*.075);
+        gain.gain.setValueAtTime(.0001,now+i*.075);
+        gain.gain.exponentialRampToValueAtTime(.07,now+i*.075+.012);
+        gain.gain.exponentialRampToValueAtTime(.0001,now+i*.075+.11);
+        osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now+i*.075);osc.stop(now+i*.075+.12);
+      });
+    } catch(e) { /* audio is optional on unsupported webviews */ }
+  }
+  function showScreen(id){screens.forEach(s=>$(s).classList.toggle('active',s===id));}
+  function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove('show'),1900);}
+  function modal(html){$('modalCard').innerHTML=html;$('modalLayer').classList.remove('hidden');}
+  function closeModal(){$('modalLayer').classList.add('hidden');}
+  function clamp(n,min,max){return Math.max(min,Math.min(max,n));}
+  function updateHUD(){
+    $('dayLabel').textContent=`📅 第 ${state.day} / 15 天${state.isStrikeDay?' · ✊罢工中':''}`;
+    $('moneyLabel').textContent=state.money;
+    $('stressLabel').textContent=state.stress;
+    $('deviceLabel').textContent=state.device;
+    $('foodMoneyLabel').textContent=state.money;
+    $('foodStressLabel').textContent=state.stress;
+    $('dailyProgress').textContent=state.isStrikeDay?'✊ 罢工中：今日停止接单':`今日进度：${state.done} / 10 单`;
+    $('handleQuestionsBtn').querySelector('small').textContent=state.isStrikeDay?'罢工中 · 无法接单':`今日 ${state.done} / 10 单`;
+    $('handleQuestionsBtn').disabled=state.isStrikeDay || state.done>=10;
+    $('desktopSub').textContent=state.isStrikeDay?`罢工第 ${4-state.strikeDaysLeft} 天：今天没有订单奖金，先好好休息。`:state.stress>=85?'压力爆表边缘！先想办法喘口气。':'今天也要努力工作，争取准时下班。';
+    if(state.currentTask){
+      $('activeTaskBanner').classList.remove('hidden');
+      $('activeTaskText').textContent=`⏳ 第 ${state.done+1} 单仍在处理中 · 剩余 ${formatTime(state.currentTask.remaining)}`;
+    }else $('activeTaskBanner').classList.add('hidden');
+  }
+  function formatTime(s){const m=Math.floor(Math.max(0,s)/60),sec=Math.max(0,s)%60;return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;}
+  function changeStress(amount){state.stress=clamp(state.stress+amount,0,100);updateHUD();}
+  function spend(amount){if(state.money<amount){toast(`窝囊费不够！需要 ${amount} 元。`);sound('error');return false;}state.money-=amount;state.todaySpent+=amount;state.todayEarned-=amount;updateHUD();return true;}
+  function randomQueue(){state.todayQueue=Array.from({length:10},()=>Math.random()<.5?'pre':'post');}
+  function checkStressStrike(){
+    if(state.stress<100 || state.strikeDaysLeft>0 || state.isStrikeDay)return false;
+    state.stress=100;state.strikeDaysLeft=3;state.isStrikeDay=true;
+    const interrupted=!!state.currentTask;
+    stopTimer();state.currentTask=null;state.done=10;
+    updateHUD();sound('error');
+    modal(`<div class="summary-icon">💢✊</div><div class="pill">压力值 100 / 100 · 强制罢工</div><h2>牛马精神崩溃，宣布罢工！</h2><p>${interrupted?'当前用户问题被迫中止，本关没有奖金。':'工作压力已经彻底爆表。'}<br>接下来连续罢工 3 天，这 3 天无法处理订单，也拿不到任何订单奖金。可以在休息期间点外卖降低压力，但罢工天数不会缩短。</p><div class="summary-breakdown"><div class="summary-box"><strong>100 / 100</strong><small>压力值</small></div><div class="summary-box"><strong>3 天</strong><small>罢工时间</small></div><div class="summary-box"><strong>0 元</strong><small>罢工日订单奖金</small></div></div><button class="primary-btn" id="beginStrikeBtn" style="width:100%">躺平，开始罢工</button>`);
+    $('beginStrikeBtn').onclick=()=>{closeModal();showDaySummary();};
+    return true;
+  }
+  function enterSingle(){sound('open');state.started=true;state.day=1;state.done=0;state.money=0;state.stress=50;state.device=0;state.todayEarned=0;state.todaySpent=0;state.history=[];state.currentTask=null;state.strikeDaysLeft=0;state.isStrikeDay=false;randomQueue();updateHUD();showScreen('desktopScreen');toast('欢迎入职！今日待处理 10 位用户。');}
+  function showMulti(){sound('click');modal(`<div class="summary-icon">👥</div><h2>多人模式正在招募队友</h2><p>联机大厅、房间系统和好友合作功能将在后续版本加入。<br>先进入单人模式体验 15 天牛马生存挑战吧！</p><button class="primary-btn" id="modalOk" style="width:100%">知道了</button>`);$('modalOk').onclick=closeModal;}
+
+  // Build a library of 100 deterministic, distinct maze layouts.
+  function mulberry32(a){return function(){let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
+  function generateMaze(seed){
+    const size=15, grid=Array.from({length:size},()=>Array(size).fill(1)),rand=mulberry32(seed);
+    const dirs=[[0,-2],[2,0],[0,2],[-2,0]];const stack=[[1,1]];grid[1][1]=0;
+    while(stack.length){const [x,y]=stack[stack.length-1];const choices=dirs.slice().sort(()=>rand()-.5);let moved=false;
+      for(const [dx,dy] of choices){const nx=x+dx,ny=y+dy;if(nx>0&&ny>0&&nx<size-1&&ny<size-1&&grid[ny][nx]===1){grid[y+dy/2][x+dx/2]=0;grid[ny][nx]=0;stack.push([nx,ny]);moved=true;break;}}
+      if(!moved)stack.pop();
+    }
+    grid[13][13]=0;return grid;
+  }
+  const mazeLibrary=Array.from({length:100},(_,i)=>generateMaze(90731+i*137));
+  const matchLibrary=Array.from({length:100},(_,i)=>{
+    const rand=mulberry32(5531+i*71),order=Array.from({length:12},(_,n)=>n);
+    for(let j=order.length-1;j>0;j--){const k=Math.floor(rand()*(j+1));[order[j],order[k]]=[order[k],order[j]];}
+    return order;
+  });
+  function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+  function startOrResumeTask(){
+    if(state.isStrikeDay){toast('罢工期间拒绝接单！');return;}
+    if(state.done>=10){showDaySummary();return;}
+    if(state.currentTask){showScreen('taskScreen');renderTask();return;}
+    const type=state.todayQueue[state.done];state.taskSerial++;
+    state.currentTask={type,remaining:type==='pre'?300:180,startedAt:Date.now(),elapsedSeconds:0,stressTicks:0,id:state.taskSerial};
+    state.sprayPhase=0;state.flipped=[];state.matched=0;state.matchLock=false;state.shieldsLeft=state.device;
+    if(type==='pre')setupMaze();else setupMatch();
+    showScreen('taskScreen');renderTask();startTimer();sound('open');
+  }
+  function startTimer(){clearInterval(state.timer);state.timer=setInterval(()=>{
+    if(!state.currentTask)return;
+    state.currentTask.elapsedSeconds=(state.currentTask.elapsedSeconds||0)+1;
+    const stressTicks=Math.floor(state.currentTask.elapsedSeconds/30);
+    const newStress=stressTicks-(state.currentTask.stressTicks||0);
+    if(newStress>0){state.currentTask.stressTicks=stressTicks;changeStress(newStress);if(checkStressStrike())return;}
+    state.currentTask.remaining=Math.max(0,state.currentTask.remaining-1);
+    $('timerLabel').textContent=`⏱ ${formatTime(state.currentTask.remaining)}`;
+    updateHUD();
+    if(state.currentTask.remaining<=0){finishTask('timeout');}
+  },1000);}
+  function stopTimer(){clearInterval(state.timer);state.timer=null;}
+  function setupMaze(){
+    state.mazeId=Math.floor(Math.random()*mazeLibrary.length);state.maze=mazeLibrary[state.mazeId].map(row=>row.slice());state.player={x:1,y:1};
+  }
+  function setupMatch(){
+    const variant=Math.floor(Math.random()*matchLibrary.length);state.matchId=variant;const order=matchLibrary[variant];
+    const all=[];pairs.forEach((pair,id)=>{all.push({pair:id,side:0,text:pair[0],revealed:false,matched:false,sprayed:false});all.push({pair:id,side:1,text:pair[1],revealed:false,matched:false,sprayed:false});});
+    state.cards=order.map(index=>({...all[index]}));
+  }
+  function renderTask(){
+    if(!state.currentTask)return;
+    const pre=state.currentTask.type==='pre';
+    $('taskIcon').textContent=pre?'🧭':'🧩';
+    $('taskHeading').textContent=pre?'售前咨询 · 用户想买东西':'售后处理 · 用户遇到产品问题';
+    $('taskSubheading').textContent=pre?'引导用户找到出口，耐心一点，订单就有了。':'把用户问题和正确答复配对，别再惹客户生气。';
+    $('taskNoLabel').textContent=`今日第 ${state.done+1} / 10 单`;
+    $('timerLabel').textContent=`⏱ ${formatTime(state.currentTask.remaining)}`;
+    if(pre)renderMaze();else renderMatch();
+  }
+  function renderMaze(){
+    const host=$('taskContent'),n=15;let cells='';
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      const isPlayer=state.player.x===x&&state.player.y===y,isExit=x===13&&y===13,wall=state.maze[y][x]===1;
+      const cls=wall?'wall':(isExit?'exit':'path');
+      cells+=`<div class="maze-cell ${cls} ${isPlayer?'player':''}">${isPlayer?'🧑🏻‍💻':isExit?'🚪':''}</div>`;
+    }
+    host.innerHTML=`<div class="task-instruction"><strong>🧭 售前迷宫 · 第 ${state.mazeId+1} / 100 号</strong><span>找到右下角的出口即可下单</span></div>
+      <div class="maze-grid" style="grid-template-columns:repeat(15,1fr)">${cells}</div>
+      <div class="maze-controls"><div class="direction-pad"><button data-move="up">▲</button><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div>
+      <div class="maze-side-actions"><button class="spray-btn" id="mazeSprayBtn">${state.sprayPhase===0?'📢 喷':state.sprayPhase===1?'你爱买不买':'用户已离开'}</button></div></div>
+      <div class="maze-foot">电脑：方向键 / WASD 移动；手机：点击方向按钮。<br>迷宫外的「喷」按钮可以让用户愤怒离开，但没有本关奖金。</div>`;
+    host.querySelectorAll('[data-move]').forEach(btn=>btn.addEventListener('click',()=>movePlayer(btn.dataset.move)));
+    $('mazeSprayBtn').onclick=mazeSpray;
+  }
+  function movePlayer(dir){
+    if(!state.currentTask||state.currentTask.type!=='pre')return;
+    const delta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(!delta)return;
+    const nx=state.player.x+delta[0],ny=state.player.y+delta[1];
+    if(nx<0||ny<0||nx>=15||ny>=15||state.maze[ny][nx]===1){sound('error');return;}
+    state.player={x:nx,y:ny};sound('click');
+    if(nx===13&&ny===13){finishTask('success');return;}
+    renderMaze();$('timerLabel').textContent=`⏱ ${formatTime(state.currentTask.remaining)}`;
+  }
+  function mazeSpray(){
+    if(!state.currentTask)return;
+    if(state.sprayPhase===0){state.sprayPhase=1;toast('你爱买不买！');sound('spray');renderMaze();}
+    else if(state.sprayPhase===1){state.sprayPhase=2;finishTask('spray');}
+  }
+  function renderMatch(){
+    const host=$('taskContent');
+    const cards=state.cards.map((c,i)=>{
+      let cls='match-card';if(c.revealed)cls+=' revealed';if(c.matched)cls+=' matched';if(c.sprayed)cls+=' sprayed';
+      const visible=c.revealed||c.sprayed;
+      return `<button class="${cls}" data-card="${i}" ${c.matched?'disabled':''} oncontextmenu="return false"><span class="card-mark">${c.sprayed?'💢':visible?'💬':'✦'}</span>${visible?c.sprayed?'喷用户':c.text:'点击翻牌'}</button>`;
+    }).join('');
+    host.innerHTML=`<div class="task-instruction"><strong>🧩 售后连连看 · 第 ${state.matchId+1} / 100 号</strong><span>找出 6 组对应答复</span></div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${state.matched/6*100}%"></div></div>
+      <div class="match-board">${cards}</div>
+      <div class="match-footer"><span>✅ 已配对 ${state.matched} / 6 组</span><span>❌ 错误配对：扣 1 元</span><span>🖱️ 右键卡片可喷用户</span></div>`;
+    host.querySelectorAll('[data-card]').forEach(btn=>{
+      const idx=Number(btn.dataset.card);let holdTimer=null;let held=false;
+      btn.addEventListener('click',()=>{if(held){held=false;return;}flipCard(idx);});
+      btn.addEventListener('contextmenu',e=>{e.preventDefault();sprayCard(idx);});
+      btn.addEventListener('touchstart',()=>{held=false;holdTimer=setTimeout(()=>{held=true;sprayCard(idx);},550);},{passive:true});
+      btn.addEventListener('touchend',()=>clearTimeout(holdTimer),{passive:true});
+      btn.addEventListener('touchmove',()=>clearTimeout(holdTimer),{passive:true});
+    });
+  }
+  function flipCard(index){
+    if(!state.currentTask||state.currentTask.type!=='post'||state.matchLock)return;
+    const card=state.cards[index];if(!card||card.matched)return;
+    if(card.sprayed){finishTask('spray');return;}
+    if(card.revealed)return;
+    card.revealed=true;state.flipped.push(index);sound('click');renderMatch();
+    if(state.flipped.length===2){
+      const [a,b]=state.flipped,A=state.cards[a],B=state.cards[b];
+      if(A.pair===B.pair&&A.side!==B.side){
+        state.matchLock=true;setTimeout(()=>{
+          A.matched=true;B.matched=true;A.revealed=false;B.revealed=false;state.matched++;state.flipped=[];state.matchLock=false;sound('success');
+          if(state.matched===6)finishTask('success');else renderMatch();
+        },360);
+      }else{
+        state.matchLock=true;
+        if(state.shieldsLeft>0){state.shieldsLeft--;toast(`设备纠错卡生效：本次免扣 1 元！（剩余 ${state.shieldsLeft} 张）`);}
+        else{state.money-=1;state.todayEarned-=1;toast('配对错误，窝囊费 -1 元！');}
+        changeStress(1);
+        if(checkStressStrike())return;
+        setTimeout(()=>{A.revealed=false;B.revealed=false;state.flipped=[];state.matchLock=false;updateHUD();renderMatch();},720);
+      }
+    }
+  }
+  function sprayCard(index){
+    if(!state.currentTask||state.currentTask.type!=='post'||state.matchLock)return;
+    const card=state.cards[index];if(!card||card.matched||card.sprayed)return;
+    state.flipped=state.flipped.filter(i=>i!==index);card.revealed=false;card.sprayed=true;sound('spray');toast('这张卡已经变成「喷用户」！再点一下就开喷。');renderMatch();
+  }
+  function finishTask(result){
+    if(!state.currentTask)return;
+    stopTimer();const type=state.currentTask.type;const number=state.done+1;let title='',desc='',earned=0;
+    if(result==='success'){
+      earned=10;state.money+=10;state.todayEarned+=10;changeStress(3);title=type==='pre'?'用户高兴地下单了！':'售后问题解决啦！';desc='本关完成，窝囊费 +10 元。';sound('success');
+    }else if(result==='spray'){
+      const relief=type==='pre'?8:5;changeStress(-relief);title='用户愤怒地骂了你一顿！';desc=`用户气呼呼地离开了。本关跳过，压力值 -${relief}，没有获得奖金。`;sound('spray');
+    }else{
+      changeStress(5);title='用户愤怒地辱骂了你！';desc='时间到了，用户失去耐心并离开。本关没有奖金。';sound('error');
+    }
+    state.history.push({day:state.day,number,type,result,earned});state.currentTask=null;state.done++;updateHUD();
+    const isDayEnd=state.done>=10;
+    modal(`<div class="summary-icon">${result==='success'?'🎉':result==='spray'?'💢':'⌛'}</div><div class="pill">第 ${state.day} 天 · 第 ${number} 单</div><h2>${title}</h2><p>${desc}</p><div class="summary-breakdown"><div class="summary-box"><strong>${earned>0?'+10':'0'} 元</strong><small>本关收入</small></div><div class="summary-box"><strong>${state.money} 元</strong><small>当前窝囊费</small></div><div class="summary-box"><strong>${state.stress}</strong><small>当前压力值</small></div></div><button class="primary-btn" id="resultContinue" style="width:100%">${isDayEnd?'查看今日结算':'迎接下一位用户'}</button>`);
+    $('resultContinue').onclick=()=>{closeModal();if(isDayEnd)showDaySummary();else showScreen('desktopScreen');updateHUD();};
+    if(checkStressStrike())return;
+  }
+  function showDaySummary(){
+    stopTimer();state.currentTask=null;updateHUD();
+    const next=state.day<15, strike=state.isStrikeDay;
+    const title=strike?'罢工中，今天拒绝搬砖！':(next?'今日打卡成功！':'恭喜熬过 15 天！');
+    const desc=strike?`压力值曾经爆表，今天是连续罢工的第 ${4-state.strikeDaysLeft} 天。没有接单，也没有订单奖金。还剩 ${Math.max(0,state.strikeDaysLeft-1)} 天罢工。`:(next?'今天的 10 位用户都处理完了。关掉电脑，准备迎接新的一天。':'你终于熬过了 15 天职场生存挑战！这份窝囊费来之不易。');
+    const statA=strike?'罢工休息':'10 / 10', statALabel=strike?'今日接单':'处理问题';
+    const statB=strike?'0 元':`${state.todayEarned} 元`;
+    modal(`<div class="summary-icon">${strike?'✊':(next?'🌇':'🏆')}</div><div class="pill">第 ${state.day} / 15 天 · ${strike?'罢工日':'工作结束'}</div><h2>${title}</h2><p>${desc}</p><div class="summary-breakdown"><div class="summary-box"><strong>${statA}</strong><small>${statALabel}</small></div><div class="summary-box"><strong>${statB}</strong><small>今日净收入</small></div><div class="summary-box"><strong>${state.stress}</strong><small>当前压力</small></div></div><p class="small">累计窝囊费：${state.money} 元 · 设备等级：Lv.${state.device}</p><button class="primary-btn" id="nextDayBtn" style="width:100%">${next?(strike?'结束罢工日，继续躺平':'睡一觉，进入第 '+(state.day+1)+' 天'):'查看最终结局'}</button>`);
+    $('nextDayBtn').onclick=()=>{
+      closeModal();
+      if(next){
+        if(state.isStrikeDay)state.strikeDaysLeft=Math.max(0,state.strikeDaysLeft-1);
+        state.day++;state.done=0;state.todayEarned=0;state.todaySpent=0;randomQueue();
+        if(state.strikeDaysLeft>0){state.isStrikeDay=true;state.done=10;state.todayEarned=0;state.todaySpent=0;updateHUD();showDaySummary();return;}
+        state.isStrikeDay=false;updateHUD();showScreen('desktopScreen');
+        $('workerSpeech').textContent=['新的一天，新的折磨。','今天的 KPI 也在等着我。','希望今天的用户讲点道理。','老板说这是成长的机会。'][Math.floor(Math.random()*4)];
+        toast(`第 ${state.day} 天开始！今天还有 10 位用户。`);
+      }else showEnding();
+    };
+  }
+  function showEnding(){
+    const high=state.money>=850&&state.stress<70;
+    modal(`<div class="summary-icon">${high?'🌈':'🐂'}</div><div class="pill">DAY 15 · THE END</div><h2>${high?'牛马逆袭？打工人之光！':'平凡牛马，也算英雄。'}</h2><p>${high?'你在高压职场中攒下了不少窝囊费，还保住了理智。或许明天真的可以辞职？':'你没有暴富，也没有改变世界，但你终于熬过了这 15 天。记得给自己放个假。'}</p><div class="summary-breakdown"><div class="summary-box"><strong>${state.money} 元</strong><small>最终窝囊费</small></div><div class="summary-box"><strong>${state.stress}/100</strong><small>最终压力</small></div><div class="summary-box"><strong>15 天</strong><small>生存时间</small></div></div><button class="primary-btn" id="restartBtn" style="width:100%">重新开始人生</button><button class="soft-btn" id="endingHomeBtn" style="width:100%;margin-top:10px">返回游戏首页</button>`);
+    $('restartBtn').onclick=()=>{closeModal();enterSingle();};$('endingHomeBtn').onclick=()=>{closeModal();showScreen('homeScreen');};
+  }
+
+  // Desktop actions. An active question keeps counting down while the desktop or food menu is visible.
+  const foodMenu={
+    pig:{name:'西八猪手饭',price:12,relief:12},
+    meal:{name:'预制牛马套餐',price:10,relief:10},
+    bing:{name:'蚌埠烧饼夹里脊',price:15,relief:15},
+    coffee:{name:'苹果人咖啡',price:20,relief:20}
+  };
+  function useFood(){sound('open');updateHUD();showScreen('foodScreen');}
+  function orderFood(key){
+    const item=foodMenu[key];if(!item)return;
+    if(!spend(item.price))return;
+    changeStress(-item.relief);sound('success');
+    $('workerSpeech').textContent=`${item.name}送到了！吃饱了继续当牛马。`;
+    toast(`${item.name}下单成功：窝囊费 -${item.price} 元，压力 -${item.relief}。`);
+  }
+  function useUpgrade(){sound('click');if(state.device>=3){toast('设备已经满级啦！');return;}if(!spend(30))return;state.device=Math.min(3,state.device+1);updateHUD();$('workerSpeech').textContent='设备升级了！终于不用拿计算器当服务器。';toast(`设备升级至 Lv.${state.device}，每个售后关卡增加一张免扣纠错卡。`);}
+  function useBots(){sound('spray');if(!spend(20))return;changeStress(-15);$('workerSpeech').textContent='水军已经出动，甲方暂时安静了。';toast('水军冲锋！压力值 -15。');}
+  function useChat(){const now=Date.now();if(now<state.chatReadyAt){toast(`正在摸鱼冷却，还需 ${Math.ceil((state.chatReadyAt-now)/1000)} 秒。`);return;}state.chatReadyAt=now+15000;changeStress(-6);sound('click');const lines=['同事：这个需求是不是昨天就提过了？','同事：我先去倒杯水，等会儿再说。','同事：工资不高，脾气倒是不小。','同事：下班后绝不看工作群！','同事：你也在假装忙吗？'];modal(`<div class="summary-icon">💬</div><h2>摸鱼聊天室</h2><p>你和同事聊了两句：<br><strong style="color:#705a77">「${lines[Math.floor(Math.random()*lines.length)]}」</strong></p><p>压力值 -6。别聊太久，用户还在等回复……</p><button class="primary-btn" id="chatClose" style="width:100%">回去搬砖</button>`);$('chatClose').onclick=closeModal;}
+
+  // Input controls for maze; only active while maze task is visible.
+  document.addEventListener('keydown',e=>{
+    if(!state.currentTask||state.currentTask.type!=='pre'||$('taskScreen').classList.contains('active')===false)return;
+    const map={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
+    if(map[e.key]){e.preventDefault();movePlayer(map[e.key]);}
+  });
+
+  $('singlePlayerBtn').onclick=enterSingle;
+  $('multiPlayerBtn').onclick=showMulti;
+  $('handleQuestionsBtn').onclick=startOrResumeTask;
+  $('resumeTaskBtn').onclick=()=>{showScreen('taskScreen');renderTask();};
+  $('backDesktopBtn').onclick=()=>{showScreen('desktopScreen');updateHUD();toast('已返回桌面，用户还在等待，倒计时继续！');};
+  $('foodBtn').onclick=useFood;
+  $('foodBackBtn').onclick=()=>{showScreen('desktopScreen');updateHUD();};
+  document.querySelectorAll('[data-order-food]').forEach(btn=>btn.addEventListener('click',()=>orderFood(btn.dataset.orderFood)));
+  $('upgradeBtn').onclick=useUpgrade;
+  $('botBtn').onclick=useBots;
+  $('chatBtn').onclick=useChat;
+  $('modalLayer').addEventListener('click',e=>{if(e.target===$('modalLayer')){/* modal intentionally stays until action */}});
+  updateHUD();
+})();
+</script>
+</body>
+</html>

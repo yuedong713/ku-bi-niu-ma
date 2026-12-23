@@ -1,0 +1,39 @@
+《苦逼牛马》图片 / UI / 音乐自定义指南
+
+【最快的改图方法】
+直接用你自己的图片覆盖 assets/images/ 下的同名文件，HTML 不用改。
+
+一、可以替换的图片
+- 首页吉祥物：assets/images/characters/cow-mascot.svg
+- 办公桌主角：assets/images/characters/main-worker.svg
+- 10 位多人员工：assets/images/characters/workers/worker-01.svg 至 worker-10.svg
+- 四种外卖：assets/images/food/meal-pig.svg、meal-set.svg、bengbu-bing.svg、apple-coffee.svg
+- 首页背景：assets/images/backgrounds/home-bg.svg
+- 办公桌背景：assets/images/backgrounds/office-bg.svg
+- 普通功能页背景：assets/images/backgrounds/page-bg.svg
+- 迷宫 / 连连看背景：assets/images/backgrounds/task-bg.svg
+
+图片可以换成 PNG、JPG、WebP。若替换后扩展名不同，需要修改 index.html 对应 img 的 src，或 assets/css/user-overrides.css 中的背景 url()。
+
+二、统一调整 UI
+打开 assets/css/user-overrides.css：
+- 文件最上方 :root 的 --anime-* 变量：统一调整主色、描边、圆角、阴影。
+- “背景替换区”：调整每个游戏页面使用的背景图。
+- “按钮和卡片”区域：统一调整按钮、卡片外观。
+- “手机屏幕适配”区域：调整窄屏尺寸。
+
+index.html 与 user-overrides.css 中已使用 [图片替换位]、[UI自定义入口]、[音频控制位] 注释标记。
+
+三、替换背景音乐
+- 默认音乐：assets/audio/bgm.wav（原创轻快 8-bit 循环音乐）。
+- 可直接用自己的 WAV 覆盖该文件。
+- 使用 MP3 时，修改 index.html 中 <audio id="bgmAudio" src="assets/audio/bgm.wav"> 的 src，例如 assets/audio/my-music.mp3，并把音乐放到对应目录。
+- 游戏右上角可分别关闭背景音乐和游戏音效。
+- 浏览器的自动播放限制意味着音乐会在玩家第一次点击游戏或音乐开关后播放。
+
+四、修改游戏音效
+点击、成功、错误和喷用户等短音效由 index.html 内的 sound(kind) 函数实时生成。
+可调整该函数里的音高、音量和音符长度；若要换成自己的音效文件，可在此函数内改用 Audio 对象播放 assets/audio/ 中的音效。
+
+五、打开项目
+使用 HBuilderX 打开本文件夹，运行根目录 index.html。图片和背景音乐均为本地文件，不依赖在线资源。
